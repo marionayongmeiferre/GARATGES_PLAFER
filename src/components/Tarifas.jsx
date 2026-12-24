@@ -1,6 +1,6 @@
 import Icono from "./Icono";
 import Reveal from "./Reveal";
-import { TARIFAS, DESCUENTO_DIRECTO, FOTO_CARTEL } from "../datos";
+import { TARIFAS, FOTO_CARTEL } from "../datos";
 
 export default function Tarifas() {
   const filas = [TARIFAS.primerTramo, TARIFAS.restoTiempo, TARIFAS.maximoDia];
@@ -13,7 +13,7 @@ export default function Tarifas() {
           Tarifas
         </h2>
         <p className="mt-4 max-w-lectura text-[1.05rem] text-plafer-humo">
-          Mismos precios en los dos aparcamientos.
+          Mismos precios en los dos aparcamientos. IVA incluido.
         </p>
 
         <div className="mt-12 grid gap-10 lg:grid-cols-2 lg:gap-16">
@@ -67,10 +67,6 @@ export default function Tarifas() {
               A partir de varios días el precio no se calcula por minutos: te hacemos uno
               cerrado. Dinos las fechas y te respondemos con el importe. Esto sí conviene
               pedirlo antes.
-            </p>
-            <p className="mt-4 max-w-[40ch] text-[15px] leading-relaxed text-plafer-humo">
-              Pidiéndolo aquí, <strong className="font-bold text-plafer-tinta">un {DESCUENTO_DIRECTO}&nbsp;% menos</strong> que
-              la tarifa habitual.
             </p>
             <a
               href="#prereserva"

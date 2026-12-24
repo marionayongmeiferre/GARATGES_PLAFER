@@ -79,7 +79,7 @@ function formulario(r, aviso = "") {
       <label for="precio">Precio para toda la estancia, en euros</label>
       <input id="precio" name="precio" type="text" inputmode="decimal" placeholder="99,23">
       <p class="apagado" style="font-size:14px;margin-top:6px">
-        Solo hace falta si aceptas. Con el 10 % de descuento ya aplicado.
+        Solo hace falta si aceptas.
       </p>
 
       <label for="mensaje">Dos líneas para el cliente (opcional)</label>
@@ -107,12 +107,28 @@ function yaDecidida(r) {
       a ${limpiar(r.email)}.</p>`;
 }
 
-// ─── Leer el número que escriba la persona: 99,23 o 99.23 ───────────────
-function aNumero(txt) {
-  const limpio = String(txt ?? "").trim().replace(/\s/g, "").replace(",", ".");
-  if (!limpio) return null;
-  const n = Number(limpio);
-  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null;
+// ─── Leer el número que escriba la persona ──────────────────────────────
+// Acepta 99,23 · 99.23 · 1.234,56 · 1234 · "99,23 €".
+// La coma siempre es el decimal (se escribe en español); el punto es de
+// millar solo si le siguen tres cifras. Lo que no cuadre se rechaza: más
+// vale pedirlo otra vez que mandarle al cliente un precio equivocado.
+const PRECIO_MAXIMO = 99999.99; // tope de sentido común: más es una errata
+
+export function aNumero(txt) {
+  let s = String(txt ?? "").trim().replace(/[\s€]/g, "");
+  if (!s) return null;
+
+  const coma = s.lastIndexOf(",");
+  if (coma !== -1) {
+    s = s.slice(0, coma).replace(/\./g, "") + "." + s.slice(coma + 1);
+  } else {
+    const punto = s.lastIndexOf(".");
+    if (punto !== -1 && /^\d{3}$/.test(s.slice(punto + 1))) s = s.replace(/\./g, "");
+  }
+
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+  const n = Number(s);
+  return n <= PRECIO_MAXIMO ? Math.round(n * 100) / 100 : null;
 }
 
 async function buscar(ref, token) {
@@ -170,7 +186,8 @@ export default async function handler(req, res) {
   if (accion === "aceptar" && precio === null) {
     return pagina(
       "Prereserva",
-      formulario(r, "Para aceptar hace falta el precio. Escríbelo y vuelve a darle."),
+      formulario(r, `Para aceptar hace falta el precio: un número entre 0 y ${euros(PRECIO_MAXIMO)} ` +
+        `(por ejemplo 1.234,56). Escríbelo y vuelve a darle.`),
       400, res
     );
   }

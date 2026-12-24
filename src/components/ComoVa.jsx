@@ -1,6 +1,5 @@
 import Icono from "./Icono";
 import Reveal from "./Reveal";
-import { DESCUENTO_DIRECTO } from "../datos";
 
 const PASOS = [
   {
@@ -16,7 +15,7 @@ const PASOS = [
   {
     icono: "precio",
     titulo: "Te respondemos con el precio",
-    texto: `Miramos si hay sitio y te escribimos: aceptada, con el importe y el ${DESCUENTO_DIRECTO} % ya aplicado, o no.`,
+    texto: "Miramos si hay sitio y te escribimos: aceptada, con el importe, o no.",
   },
   {
     icono: "coche",

@@ -1,27 +1,26 @@
 import Icono from "./Icono";
 import Reveal from "./Reveal";
-import { PARKINGS } from "../datos";
-
-function HuecoFoto({ texto }) {
-  return (
-    <div className="grid aspect-[3/2] place-items-center gap-2 border-2 border-dashed border-plafer-linea bg-plafer-nieve p-6 text-center">
-      <p className="max-w-[30ch] text-[14px] leading-snug text-plafer-humo">{texto}</p>
-    </div>
-  );
-}
 
 function Parking({ p }) {
-  return (
-    <article className="flex h-full flex-col gap-6 border border-plafer-linea bg-plafer-papel p-6 md:p-8">
+  const fotos = [p.fotoPrincipal, ...p.fotos].filter(Boolean);
 
-      {p.fotoPrincipal ? (
-        <figure className="aspect-[3/2] overflow-hidden bg-plafer-linea">
-          <img src={p.fotoPrincipal.src} alt={p.fotoPrincipal.alt} className="h-full w-full object-cover" loading="lazy" />
-        </figure>
-      ) : (
-        <HuecoFoto texto="Falta la foto de la entrada desde la calle." />
+  return (
+    <article
+      className={`grid gap-6 border border-plafer-linea bg-plafer-papel p-6 md:p-8 lg:gap-10
+                 ${fotos.length > 0 ? "lg:grid-cols-2" : ""}`}
+    >
+
+      {fotos.length > 0 && (
+        <div className="flex flex-col gap-3">
+          {fotos.map((f, i) => (
+            <figure key={f.src} className="aspect-[3/2] overflow-hidden bg-plafer-linea">
+              <img src={f.src} alt={f.alt} className={`h-full w-full object-cover ${i === 0 ? "object-top" : "object-bottom"}`} loading="lazy" />
+            </figure>
+          ))}
+        </div>
       )}
 
+      <div className="flex flex-col gap-6">
       <header>
         <h3 className="text-[clamp(1.5rem,3vw,2rem)] font-bold leading-tight tracking-tightest">
           {p.nombre}
@@ -58,18 +57,6 @@ function Parking({ p }) {
         </div>
       </dl>
 
-      {p.fotos.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3">
-          {p.fotos.map((f) => (
-            <figure key={f.src} className="aspect-square overflow-hidden bg-plafer-linea">
-              <img src={f.src} alt={f.alt} className="h-full w-full object-cover" loading="lazy" />
-            </figure>
-          ))}
-        </div>
-      ) : (
-        <p className="text-[14px] text-plafer-humo">Faltan las fotos del interior.</p>
-      )}
-
       <div className="mt-auto flex flex-wrap items-center gap-5 pt-1">
         <a
           href="#prereserva"
@@ -88,28 +75,27 @@ function Parking({ p }) {
           Abrir en el mapa
         </a>
       </div>
+      </div>
     </article>
   );
 }
 
-export default function Parkings() {
+export default function Parkings({ p }) {
   return (
     <section id="aparcamientos" className="border-b border-plafer-linea bg-plafer-nieve">
       <div className="mx-auto w-full max-w-[1180px] px-5 py-20 md:px-8 md:py-28">
 
         <h2 className="text-[clamp(1.9rem,4vw,3rem)] font-bold leading-tight tracking-tightest">
-          Los dos aparcamientos
+          El aparcamiento
         </h2>
         <p className="mt-4 max-w-lectura text-[1.05rem] text-plafer-humo">
-          Mismas tarifas en los dos. Cambian la zona, el horario y el tamaño de coche que entra.
+          Esto es lo que hay que saber antes de venir: zona, horario y tamaño de coche que entra.
         </p>
 
-        <div className="mt-12 grid gap-5 lg:grid-cols-2">
-          {PARKINGS.map((p, i) => (
-            <Reveal key={p.id} delay={i * 0.08} className="h-full">
-              <Parking p={p} />
-            </Reveal>
-          ))}
+        <div className="mt-12">
+          <Reveal>
+            <Parking p={p} />
+          </Reveal>
         </div>
       </div>
     </section>

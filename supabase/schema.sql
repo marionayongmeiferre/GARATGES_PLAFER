@@ -31,12 +31,20 @@ create table if not exists public.prereservas (
   precio       numeric(10,2),            -- solo si se acepta
   mensaje      text,                     -- lo que se le escribe al cliente
 
+  -- Huella de la IP cifrada con la clave del servidor (no la IP). Solo sirve para frenar a quien manda
+  -- muchas solicitudes seguidas. Ver api/prereserva.js.
+  ip_hash      text,
+
   created_at   timestamptz not null default now(),
   decidida_at  timestamptz
 );
 
+-- Para una tabla que ya existía de antes: añade la columna nueva.
+alter table public.prereservas add column if not exists ip_hash text;
+
 create index if not exists prereservas_estado_idx  on public.prereservas (estado, created_at desc);
 create index if not exists prereservas_entrada_idx on public.prereservas (entrada);
+create index if not exists prereservas_ip_idx      on public.prereservas (ip_hash, created_at desc);
 
 -- ─── SEGURIDAD ──────────────────────────────────────────────────────────
 -- RLS encendido y SIN ninguna política pública: desde el navegador no se

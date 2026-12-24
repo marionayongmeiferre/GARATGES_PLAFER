@@ -1,9 +1,8 @@
 import { useMemo, useState } from "react";
 import Icono from "./Icono";
-import { PARKINGS } from "../datos";
 
-const VACIO = {
-  garaje: PARKINGS[0].nombre,
+const vacio = (garaje) => ({
+  garaje,
   entrada: "",
   salida: "",
   matricula: "",
@@ -12,7 +11,8 @@ const VACIO = {
   telefono: "",
   email: "",
   notas: "",
-};
+  web: "", // cebo para robots: va escondido y tiene que llegar vacío
+});
 
 const OBLIGATORIOS = [
   ["garaje",    "Elige en qué aparcamiento quieres la plaza."],
@@ -47,8 +47,8 @@ const CLASES_CAMPO =
   "focus-ring w-full border border-plafer-linea bg-plafer-nieve px-3.5 py-3 text-[16px] " +
   "focus:bg-plafer-papel";
 
-export default function Prereserva() {
-  const [datos, setDatos] = useState(VACIO);
+export default function Prereserva({ p }) {
+  const [datos, setDatos] = useState(() => vacio(p.nombre));
   const [errores, setErrores] = useState({});
   const [estado, setEstado] = useState("escribiendo"); // escribiendo | enviando | hecho
   const [referencia, setReferencia] = useState("");
@@ -94,6 +94,12 @@ export default function Prereserva() {
         body: JSON.stringify({ ...datos, matricula: datos.matricula.trim().toUpperCase() }),
       });
       const cuerpo = await res.json();
+      // 429 = demasiadas seguidas. Aquí sí vale la pena contarle el motivo.
+      if (res.status === 429) {
+        setEstado("escribiendo");
+        setFallo(cuerpo.error);
+        return;
+      }
       if (!res.ok) throw new Error(cuerpo.error || "No se ha podido enviar.");
 
       setReferencia(cuerpo.referencia);
@@ -103,7 +109,7 @@ export default function Prereserva() {
       setEstado("escribiendo");
       setFallo(
         "No hemos podido enviar la solicitud. Inténtalo otra vez en un momento, " +
-        "o llámanos al " + PARKINGS[0].telefono + "."
+        "o llámanos al " + p.telefono + "."
       );
     }
   }
@@ -125,7 +131,7 @@ export default function Prereserva() {
             <p className="tabular mt-1 text-[1.6rem] font-bold tracking-tight">{referencia}</p>
             <button
               type="button"
-              onClick={() => { setDatos(VACIO); setEstado("escribiendo"); setReferencia(""); }}
+              onClick={() => { setDatos(vacio(p.nombre)); setEstado("escribiendo"); setReferencia(""); }}
               className="focus-ring mt-8 border border-plafer-tinta px-5 py-2.5 text-[15px] font-semibold transition-colors hover:bg-plafer-tinta hover:text-white"
             >
               Hacer otra prereserva
@@ -151,23 +157,11 @@ export default function Prereserva() {
         <form onSubmit={enviar} noValidate className="mt-12 max-w-3xl border border-plafer-linea p-6 md:p-10">
           <div className="grid gap-6 sm:grid-cols-2">
 
-            <div className="sm:col-span-2">
-              <Campo id="garaje" etiqueta="Aparcamiento" icono="mapa" error={errores.garaje}>
-                <select
-                  id="garaje"
-                  className={CLASES_CAMPO}
-                  value={datos.garaje}
-                  onChange={(e) => cambiar("garaje", e.target.value)}
-                >
-                  {PARKINGS.map((p) => (
-                    <option key={p.id} value={p.nombre}>
-                      {p.nombre} — {p.direccion}
-                    </option>
-                  ))}
-                  <option value="Cualquiera de los dos">Me da igual cuál de los dos</option>
-                </select>
-              </Campo>
-            </div>
+            {/* El parking no se elige aquí: ya se eligió en la portada. */}
+            <p className="sm:col-span-2 flex items-center gap-2 border border-plafer-linea bg-plafer-nieve px-3.5 py-3 text-[15px]">
+              <Icono nombre="mapa" className="h-4 w-4 shrink-0 text-plafer-marca" />
+              <span><span className="font-semibold">{p.nombre}</span> — {p.direccion}</span>
+            </p>
 
             <Campo id="entrada" etiqueta="Día de entrada" icono="fecha" error={errores.entrada}>
               <input
@@ -238,6 +232,14 @@ export default function Prereserva() {
                 />
               </Campo>
             </div>
+
+            {/* Cebo: escondido con display:none, así que ni se ve ni lo lee
+                un lector de pantalla. Si llega relleno, es un robot. */}
+            <input
+              type="text" name="web" id="web" className="hidden" tabIndex={-1}
+              autoComplete="off" value={datos.web}
+              onChange={(e) => cambiar("web", e.target.value)}
+            />
 
             {fallo && (
               <p className="sm:col-span-2 border-l-4 border-plafer-no bg-plafer-no/5 px-4 py-3 text-[15px]" role="alert">

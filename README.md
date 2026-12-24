@@ -96,12 +96,9 @@ order by created_at desc;
 
 ## Pendiente
 
-- **Confirmar las tarifas.** La web usa las del cartel oficial de 2026 que hay colgado en
-  el parking (0,10 €/min · 0,06 €/min · 27,40 € al día). El documento `web Plafer.docx`
-  decía otras más viejas. Si las buenas son las del documento, se cambian en `src/datos.js`
 - **Correo definitivo de Plafer** (ahora hay uno de Hotmail, provisional)
 - **Dominio propio**, necesario para que Resend pueda escribir a los clientes
-- **Fotos de Plafer Abanto**: no hay ninguna. En la web se ven los huecos marcados
+- **Fotos de Plafer Abanto**: no hay ninguna. Su ficha sale sin fotos hasta que las haya
 - **Estilo visual**: sin decidir. La paleta de `tailwind.config.js` es neutra a propósito
 - **Páginas legales**: aviso legal, privacidad y condiciones están enlazadas pero vacías.
   Hacen falta antes de publicar, porque se recogen datos personales
